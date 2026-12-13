@@ -1,0 +1,35 @@
+<!-- Scenario 02-eternalblue detections. Scenario rules use ids 100700-100799.
+     Core rules (100500-100599) give every victim Zeek/Suricata coverage; the
+     Windows rules below match events from the VM's own Wazuh agent ("victim"). -->
+<group name="php2shell_lab,scenario_02_eternalblue,">
+  <!-- Network: ET Open signatures for the exploit and its DoublePulsar implant. -->
+  <rule id="100700" level="13">
+    <if_sid>100550</if_sid>
+    <field name="alert_signature" type="pcre2">(?i)(eternalblue|ms17-010|doublepulsar)</field>
+    <description>EternalBlue / MS17-010 exploit traffic against the victim: $(alert_signature) from $(src_ip)</description>
+    <mitre><id>T1210</id></mitre>
+    <group>scenario_eternalblue,</group>
+  </rule>
+
+  <!-- Host: a command shell started by SYSTEM (logon id 0x3e7). EternalBlue's
+       payload runs inside a SYSTEM service, so its cmd.exe is created this way.
+       Windows 7's 4688 has no parent name, hence the logon-id heuristic. -->
+  <rule id="100710" level="12">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^4688$</field>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\(cmd|powershell)\.exe$</field>
+    <field name="win.eventdata.subjectLogonId" type="pcre2">(?i)^0x3e7$</field>
+    <description>Command shell started as SYSTEM on the Windows victim: $(win.eventdata.newProcessName)</description>
+    <mitre><id>T1059.003</id></mitre>
+    <group>scenario_eternalblue,</group>
+  </rule>
+
+  <!-- Impact: a file dropped on the shared desktop (FIM, realtime). -->
+  <rule id="100720" level="8">
+    <if_sid>554</if_sid>
+    <field name="file" type="pcre2">(?i)\\Users\\Public\\Desktop\\</field>
+    <description>File created on the Windows victim's public desktop: $(file)</description>
+    <group>scenario_eternalblue,</group>
+  </rule>
+
+</group>

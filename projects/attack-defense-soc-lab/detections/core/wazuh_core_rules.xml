@@ -1,0 +1,97 @@
+<group name="php2shell_lab,target_telemetry,">
+  <!-- Low-severity context is deliberately searchable as well as archived. -->
+  <rule id="100500" level="3">
+    <decoded_as>json</decoded_as>
+    <field name="lab_host" type="pcre2">^victim$</field>
+    <description>victim telemetry: $(event_dataset) / $(event_action)</description>
+    <group>lab_context,</group>
+  </rule>
+  <rule id="100501" level="7">
+    <if_sid>100500</if_sid>
+    <field name="event_category" type="pcre2">^process$</field>
+    <field name="event_action" type="pcre2">^start$</field>
+    <field name="parent_name" type="pcre2">^apache2$</field>
+    <description>Apache/PHP started a child process on the victim: $(process_name)</description>
+    <group>lab_web_execution,</group>
+  </rule>
+  <rule id="100502" level="10">
+    <if_sid>100501</if_sid>
+    <field name="process_name" type="pcre2">^(sh|bash|dash|zsh|busybox)$</field>
+    <description>Apache/PHP started a shell on the victim: $(command_line)</description>
+    <mitre><id>T1059.004</id></mitre>
+    <group>lab_web_shell_behavior,</group>
+  </rule>
+  <rule id="100510" level="5">
+    <if_sid>100500</if_sid>
+    <field name="event_category" type="pcre2">^file$</field>
+    <field name="event_action" type="pcre2">^creation$</field>
+    <field name="file_path" type="pcre2">^/srv/impact/</field>
+    <description>Visible target desktop file created: $(file_path)</description>
+    <group>lab_desktop_impact,</group>
+  </rule>
+  <rule id="100511" level="5">
+    <if_sid>100500</if_sid>
+    <field name="event_category" type="pcre2">^file$</field>
+    <field name="event_action" type="pcre2">^deletion$</field>
+    <field name="file_path" type="pcre2">^/srv/impact/</field>
+    <description>Visible target desktop file deleted: $(file_path)</description>
+    <group>lab_desktop_impact,</group>
+  </rule>
+  <rule id="100520" level="5">
+    <if_sid>100500</if_sid>
+    <field name="event_dataset" type="pcre2">^php\.error$</field>
+    <description>PHP runtime log on the victim: $(message)</description>
+    <group>lab_web_runtime,</group>
+  </rule>
+  <!-- The bridge derives this from actual target-interface connection logs:
+       at least 16 distinct destination ports in a 30-second event-time window.
+       This identifies scan behavior, not the executable used by the sender. -->
+  <rule id="100530" level="8">
+    <if_sid>100500</if_sid>
+    <field name="event_dataset" type="pcre2">^lab\.portscan$</field>
+    <description>Port-scan behavior against victim: $(src_ip) reached $(unique_port_count) distinct ports on $(dst_ip)</description>
+    <mitre><id>T1046</id></mitre>
+    <group>lab_port_scan,</group>
+  </rule>
+  <rule id="100540" level="5">
+    <if_sid>100500</if_sid>
+    <field name="event_dataset" type="pcre2">^(zeek\.http|apache\.access)$</field>
+    <field name="user_agent" type="pcre2">(?i)nmap</field>
+    <description>Target HTTP client identified itself as Nmap: $(src_ip)</description>
+    <group>lab_client_identification,</group>
+  </rule>
+  <!-- Suricata (ET Open) signature alerts seen on the victim's interface. -->
+  <rule id="100550" level="8">
+    <if_sid>100500</if_sid>
+    <field name="event_dataset" type="pcre2">^suricata\.alert$</field>
+    <description>IDS alert on victim traffic: $(alert_signature) ($(src_ip) -> $(dst_ip):$(dst_port))</description>
+    <group>lab_ids,</group>
+  </rule>
+  <rule id="100551" level="11">
+    <if_sid>100550</if_sid>
+    <field name="alert_severity" type="pcre2">^1$</field>
+    <description>High-severity IDS alert on victim traffic: $(alert_signature)</description>
+    <group>lab_ids,lab_ids_high,</group>
+  </rule>
+  <!-- WAF in front of web victims (ModSecurity + OWASP CRS; core/waf). -->
+  <rule id="100560" level="6">
+    <if_sid>100500</if_sid>
+    <field name="event_dataset" type="pcre2">^waf\.alert$</field>
+    <description>WAF matched a request to the victim from $(src_ip): $(waf_messages)</description>
+    <group>waf,</group>
+  </rule>
+  <rule id="100561" level="9">
+    <if_sid>100560</if_sid>
+    <field name="event_action" type="pcre2">^blocked$</field>
+    <description>WAF blocked a request to the victim from $(src_ip): $(waf_messages)</description>
+    <mitre><id>T1190</id></mitre>
+    <group>waf,</group>
+  </rule>
+  <rule id="100562" level="12">
+    <if_sid>100561</if_sid>
+    <field name="waf_vpatch" type="pcre2">^yes$</field>
+    <description>Virtual patch blocked an exploit attempt from $(src_ip): $(waf_messages)</description>
+    <mitre><id>T1190</id></mitre>
+    <group>waf,virtual_patch,</group>
+  </rule>
+</group>

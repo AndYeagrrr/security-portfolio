@@ -12,7 +12,7 @@ This repo shows what each project does, how it's designed, and a few hand-picked
 |---|---|---|
 | [Threat Intelligence and DFIR Workbench](projects/threat-intel-dfir-workbench/) | AI drafts cited briefings and analysts sign off. Code, not the model, extracts indicators. Evidence is kept under a hash-chained chain of custody on write-once storage. Exports follow NIST SP 800-61r3 and SP 800-86. 40 hunt templates came from hunts I first wrote by hand. | **Built.** Runs end to end; 150 tests |
 | [Helm-Packaged Threat Intel Workbench](projects/helm-threat-intel-workbench/) | The workbench packaged for a company Kubernetes cluster, with two-way OpenCTI integration, MISP lookups, SIEM forwarding and OIDC single sign-on | **Built, not yet deployed.** 185 tests |
-| [Attack-and-Defense SOC Lab](projects/attack-defense-soc-lab/) | Three attack scenarios (IIS web shell, PHP web-to-shell, EternalBlue) watched by Wazuh and Zeek, with custom detection rules for each | **Built** |
+| [Attack-and-Defense SOC Lab](projects/attack-defense-soc-lab/) | Three attack scenarios (PHP web shell, EternalBlue, and a December 2026 IIS/ASP.NET RCE) watched by Wazuh, Zeek and Suricata. Custom Wazuh rules for each, Sigma converted to five SIEM backends, attack, patch, then re-attack, and a disclosure gate for real CVEs. | **Built** |
 | [Malware Analysis Lab](projects/malware-analysis-lab/) | An isolated FLARE-VM and CAPE sandbox for static and dynamic analysis | **In progress** |
 
 ## How to read the status labels
@@ -29,12 +29,13 @@ I label each claim with where it stands, because I'd rather you trust the "built
 |---|---|
 | Design write-ups and architecture diagrams | Application source code |
 | Five of the 40 hunt templates, annotated | The other templates and the engine that fills them in |
+| Wazuh and Sigma rules for the lab's public scenarios | Exploit details and rules for a real CVE still under disclosure embargo |
 | Report formats and what each section is for | Deployment manifests, installers, configuration |
 | Test and verification summaries | Anything from client work. Nothing here comes from a client environment. |
 
 ## Tools I use day to day
 
-Microsoft Sentinel, Defender XDR, Splunk, CrowdStrike Falcon, SentinelOne, Wazuh, Zeek, Wireshark · KQL, SPL, CQL, Sigma, Python, PowerShell, Bash · Microsoft 365, Entra ID, Windows, Linux · Kubernetes (k3s), Helm, Docker, Hyper-V · Claude Code, Codex
+Microsoft Sentinel, Defender XDR, Splunk, CrowdStrike Falcon, SentinelOne, Wazuh, Zeek, Suricata, Wireshark · KQL, SPL, CQL, Sigma, Python, PowerShell, Bash · Microsoft 365, Entra ID, Windows, Linux · Kubernetes (k3s), Helm, Docker, Hyper-V · Claude Code, Codex
 
 CompTIA CySA+ · B.S. Information Security Assurance, University of Hawaii
 

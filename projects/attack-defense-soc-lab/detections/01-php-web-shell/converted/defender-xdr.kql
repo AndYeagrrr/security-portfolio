@@ -1,0 +1,12 @@
+// PHP File Written Into a Web Root
+DeviceFileEvents
+| where (FolderPath startswith "/var/www/" or FolderPath startswith "/srv/www/" or FolderPath startswith "/usr/share/nginx/html/") and (FolderPath endswith ".php" or FolderPath endswith ".phtml" or FolderPath endswith ".phar" or FolderPath endswith ".php5" or FolderPath endswith ".php7")
+
+// Web Server Process Spawns a Shell
+DeviceProcessEvents
+| where (InitiatingProcessFolderPath endswith "/apache2" or InitiatingProcessFolderPath endswith "/httpd" or InitiatingProcessFolderPath endswith "/nginx" or InitiatingProcessFolderPath endswith "/lighttpd" or InitiatingProcessFolderPath endswith "/php-fpm" or InitiatingProcessFolderPath endswith "/php-cgi") and (FolderPath endswith "/sh" or FolderPath endswith "/bash" or FolderPath endswith "/dash" or FolderPath endswith "/zsh" or FolderPath endswith "/busybox")
+
+// Discovery Commands Run by the Web Server Account
+DeviceProcessEvents
+| where (AccountName in~ ("www-data", "apache", "nginx")) and (FolderPath endswith "/id" or FolderPath endswith "/whoami" or FolderPath endswith "/uname" or FolderPath endswith "/hostname")
+

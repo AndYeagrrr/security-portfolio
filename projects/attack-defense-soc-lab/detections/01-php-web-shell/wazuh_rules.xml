@@ -1,0 +1,13 @@
+<!-- Scenario 01-php2shell detections. Scenario rules use ids 100600-100699.
+     Core rules (100500-100599, soc/wazuh/manager/lab_rules.xml) apply to every victim. -->
+<group name="php2shell_lab,scenario_01_php2shell,">
+  <rule id="100600" level="12">
+    <if_sid>100500</if_sid>
+    <field name="event_category" type="pcre2">^file$</field>
+    <field name="event_action" type="pcre2">^(creation|moved_to)$</field>
+    <field name="file_path" type="pcre2">^/var/www/html/.*\.(php\d?|phtml|phar)$</field>
+    <description>New PHP file written into the victim web root (possible web shell): $(file_path)</description>
+    <mitre><id>T1505.003</id></mitre>
+    <group>scenario_web_shell,</group>
+  </rule>
+</group>

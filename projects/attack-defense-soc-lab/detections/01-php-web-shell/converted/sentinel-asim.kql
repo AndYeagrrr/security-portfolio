@@ -1,0 +1,12 @@
+// PHP File Written Into a Web Root
+imFileEvent
+| where (TargetFileName startswith "/var/www/" or TargetFileName startswith "/srv/www/" or TargetFileName startswith "/usr/share/nginx/html/") and (TargetFileName endswith ".php" or TargetFileName endswith ".phtml" or TargetFileName endswith ".phar" or TargetFileName endswith ".php5" or TargetFileName endswith ".php7")
+
+// Web Server Process Spawns a Shell
+imProcessCreate
+| where ((ParentProcessName endswith "/apache2" or ParentProcessName endswith "/httpd" or ParentProcessName endswith "/nginx" or ParentProcessName endswith "/lighttpd" or ParentProcessName endswith "/php-fpm" or ParentProcessName endswith "/php-cgi") or (ActingProcessName endswith "/apache2" or ActingProcessName endswith "/httpd" or ActingProcessName endswith "/nginx" or ActingProcessName endswith "/lighttpd" or ActingProcessName endswith "/php-fpm" or ActingProcessName endswith "/php-cgi")) and (TargetProcessName endswith "/sh" or TargetProcessName endswith "/bash" or TargetProcessName endswith "/dash" or TargetProcessName endswith "/zsh" or TargetProcessName endswith "/busybox")
+
+// Discovery Commands Run by the Web Server Account
+imProcessCreate
+| where (TargetUsername in~ ("www-data", "apache", "nginx")) and (TargetProcessName endswith "/id" or TargetProcessName endswith "/whoami" or TargetProcessName endswith "/uname" or TargetProcessName endswith "/hostname")
+

@@ -1,0 +1,9 @@
+# PHP File Written Into a Web Root
+from * metadata _id, _index, _version | where event.category=="file" and event.type=="creation" and (starts_with(file.path, "/var/www/") or starts_with(file.path, "/srv/www/") or starts_with(file.path, "/usr/share/nginx/html/")) and (ends_with(file.path, ".php") or ends_with(file.path, ".phtml") or ends_with(file.path, ".phar") or ends_with(file.path, ".php5") or ends_with(file.path, ".php7"))
+
+# Web Server Process Spawns a Shell
+from * metadata _id, _index, _version | where event.category=="process" and event.type=="start" and (ends_with(process.parent.executable, "/apache2") or ends_with(process.parent.executable, "/httpd") or ends_with(process.parent.executable, "/nginx") or ends_with(process.parent.executable, "/lighttpd") or ends_with(process.parent.executable, "/php-fpm") or ends_with(process.parent.executable, "/php-cgi")) and (ends_with(process.executable, "/sh") or ends_with(process.executable, "/bash") or ends_with(process.executable, "/dash") or ends_with(process.executable, "/zsh") or ends_with(process.executable, "/busybox"))
+
+# Discovery Commands Run by the Web Server Account
+from * metadata _id, _index, _version | where event.category=="process" and event.type=="start" and (user.name in ("www-data", "apache", "nginx")) and (ends_with(process.executable, "/id") or ends_with(process.executable, "/whoami") or ends_with(process.executable, "/uname") or ends_with(process.executable, "/hostname"))
+

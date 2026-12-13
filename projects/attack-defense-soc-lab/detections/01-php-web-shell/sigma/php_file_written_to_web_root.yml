@@ -1,0 +1,35 @@
+title: PHP File Written Into a Web Root
+id: 9d4e1f7a-2c3b-4e8d-b6a1-5f0c2d9e8a02
+status: experimental
+description: |
+  A new PHP-executable file appeared under a web root. Attackers who abuse a file
+  upload bug drop a .php web shell this way. Scenario 01 triggers it when Kali
+  uploads avatar-NNNN.php to /var/www/html/uploads/.
+references:
+  - https://attack.mitre.org/techniques/T1505/003/
+  - https://cwe.mitre.org/data/definitions/434.html
+author: Andrew Yeager
+date: 2026-12-10
+tags:
+  - attack.persistence
+  - attack.t1505.003
+logsource:
+  product: linux
+  category: file_event
+detection:
+  selection_path:
+    TargetFilename|startswith:
+      - '/var/www/'
+      - '/srv/www/'
+      - '/usr/share/nginx/html/'
+  selection_ext:
+    TargetFilename|endswith:
+      - '.php'
+      - '.phtml'
+      - '.phar'
+      - '.php5'
+      - '.php7'
+  condition: all of selection_*
+falsepositives:
+  - Application deployments and CMS updates (expect these from your deploy user, not the web server)
+level: high

@@ -1,0 +1,35 @@
+title: Discovery Commands Run by the Web Server Account
+id: 6a2f8c1d-4b7e-4f93-8c25-0e9b3d7a6f03
+status: experimental
+description: |
+  The web server account (www-data, apache, nginx) ran a host discovery command.
+  After landing a web shell, attackers almost always run id, whoami or uname first.
+  Scenario 01's attack script runs id through the web shell.
+references:
+  - https://attack.mitre.org/techniques/T1033/
+  - https://attack.mitre.org/techniques/T1082/
+author: Andrew Yeager
+date: 2026-12-10
+tags:
+  - attack.discovery
+  - attack.t1033
+  - attack.t1082
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection_user:
+    User:
+      - 'www-data'
+      - 'apache'
+      - 'nginx'
+  selection_cmd:
+    Image|endswith:
+      - '/id'
+      - '/whoami'
+      - '/uname'
+      - '/hostname'
+  condition: all of selection_*
+falsepositives:
+  - Monitoring or health-check scripts running as the web server account
+level: medium

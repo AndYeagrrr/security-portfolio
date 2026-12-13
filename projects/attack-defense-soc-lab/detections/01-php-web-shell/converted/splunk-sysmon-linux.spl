@@ -1,0 +1,9 @@
+``` PHP File Written Into a Web Root ```
+EventID=11 sourcetype="sysmon:linux" TargetFilename IN ("/var/www/*", "/srv/www/*", "/usr/share/nginx/html/*") TargetFilename IN ("*.php", "*.phtml", "*.phar", "*.php5", "*.php7")
+
+``` Web Server Process Spawns a Shell ```
+EventID=1 sourcetype="sysmon:linux" ParentImage IN ("*/apache2", "*/httpd", "*/nginx", "*/lighttpd", "*/php-fpm", "*/php-cgi") Image IN ("*/sh", "*/bash", "*/dash", "*/zsh", "*/busybox")
+
+``` Discovery Commands Run by the Web Server Account ```
+EventID=1 sourcetype="sysmon:linux" User IN ("www-data", "apache", "nginx") Image IN ("*/id", "*/whoami", "*/uname", "*/hostname")
+

@@ -1,0 +1,10 @@
+// PHP File Written Into a Web Root
+// Not converted: Falcon has no generic Linux file-creation event that maps to
+// this rule. Use Falcon's built-in web shell detections instead.
+
+// Web Server Process Spawns a Shell
+event_platform=/^Lin$/i #event_simpleName=/^ProcessRollup2$/i or #event_simpleName=/^SyntheticProcessRollup2$/i ParentBaseFileName=/^apache2$/i or ParentBaseFileName=/^httpd$/i or ParentBaseFileName=/^nginx$/i or ParentBaseFileName=/^lighttpd$/i or ParentBaseFileName=/^php-fpm$/i or ParentBaseFileName=/^php-cgi$/i ImageFileName=/\/sh$/i or ImageFileName=/\/bash$/i or ImageFileName=/\/dash$/i or ImageFileName=/\/zsh$/i or ImageFileName=/\/busybox$/i
+
+// Discovery Commands Run by the Web Server Account
+event_platform=/^Lin$/i #event_simpleName=/^ProcessRollup2$/i or #event_simpleName=/^SyntheticProcessRollup2$/i UserName=/^www-data$/i or UserName=/^apache$/i or UserName=/^nginx$/i ImageFileName=/\/id$/i or ImageFileName=/\/whoami$/i or ImageFileName=/\/uname$/i or ImageFileName=/\/hostname$/i
+

@@ -1,0 +1,9 @@
+# PHP File Written Into a Web Root
+(event.category:file AND event.type:creation) AND ((file.path:(\/var\/www\/* OR \/srv\/www\/* OR \/usr\/share\/nginx\/html\/*)) AND (file.path:(*.php OR *.phtml OR *.phar OR *.php5 OR *.php7)))
+
+# Web Server Process Spawns a Shell
+(event.category:process AND event.type:start) AND ((process.parent.executable:(*\/apache2 OR *\/httpd OR *\/nginx OR *\/lighttpd OR *\/php\-fpm OR *\/php\-cgi)) AND (process.executable:(*\/sh OR *\/bash OR *\/dash OR *\/zsh OR *\/busybox)))
+
+# Discovery Commands Run by the Web Server Account
+(event.category:process AND event.type:start) AND ((user.name:(www\-data OR apache OR nginx)) AND (process.executable:(*\/id OR *\/whoami OR *\/uname OR *\/hostname)))
+

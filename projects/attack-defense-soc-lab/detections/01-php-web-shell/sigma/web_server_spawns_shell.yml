@@ -1,0 +1,39 @@
+title: Web Server Process Spawns a Shell
+id: 3b0c6a52-8f3e-4c55-9a8e-1d6f0e2a7c01
+status: experimental
+description: |
+  A web server or PHP worker started a Unix shell. Web servers rarely need a shell,
+  so this usually means command execution through a web shell or an injection bug.
+  Scenario 01 (PHP to shell) triggers it when the uploaded web shell calls system().
+references:
+  - https://attack.mitre.org/techniques/T1505/003/
+author: Andrew Yeager
+date: 2026-12-10
+tags:
+  - attack.persistence
+  - attack.t1505.003
+  - attack.execution
+  - attack.t1059.004
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection_parent:
+    ParentImage|endswith:
+      - '/apache2'
+      - '/httpd'
+      - '/nginx'
+      - '/lighttpd'
+      - '/php-fpm'
+      - '/php-cgi'
+  selection_shell:
+    Image|endswith:
+      - '/sh'
+      - '/bash'
+      - '/dash'
+      - '/zsh'
+      - '/busybox'
+  condition: all of selection_*
+falsepositives:
+  - Web applications that legitimately call shell scripts (review and allowlist by command line)
+level: high
