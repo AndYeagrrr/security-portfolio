@@ -1,0 +1,22 @@
+// Platform: Microsoft Defender for Endpoint (Advanced Hunting)
+// Looks for: Command lines that usually come right before ransomware: GPO/SYSVOL script staging, GPO changes, Defender tampering, credential dumping and AD recon, shadow copy deletion and log clearing.
+// Usual false positives: Domain admins doing real GPO work, backup software managing shadow copies, red-team or pentest activity.
+// MITRE ATT&CK: T1484.001 Group Policy Modification · T1562.001 Impair Defenses · T1003 OS Credential Dumping · T1490 Inhibit System Recovery · T1070.001 Clear Windows Event Logs
+// Note: Any hit here deserves a look the same day.
+// Status: statically linted (brackets, arrays, hash lengths, schema for Defender); not run against production telemetry. Run on a short window first.
+
+let Lookback = 30d;
+DeviceProcessEvents
+| where Timestamp > ago(Lookback)
+| extend CmdRaw = ProcessCommandLine
+| extend Technique = case(
+    CmdRaw matches regex @"(?i)(\\sysvol\\|\\netlogon\\)" and CmdRaw matches regex @"(?i)(copy|xcopy|robocopy|move|set-content|out-file|add-content|new-item|>)", "GPO / SYSVOL script staging",
+    CmdRaw matches regex @"(?i)(set-gpo|new-gpo|new-gplink|set-gpregistryvalue|import-gpo)", "GPO modification",
+    CmdRaw matches regex @"(?i)((set|add)-mppreference.*(disable|exclusion)|\bsc(\.exe)?\s+(stop|config)\s+(windefend|sense)\b|windows defender.*disable)", "Defender tampering",
+    CmdRaw matches regex @"(?i)(comsvcs(\.dll)?.*minidump|procdump.*lsass|reg(\.exe)?\s+save\s+hklm\\(sam|system|security)|ntdsutil|adrecon|harddiskvolumeshadowcopy\d*\\windows\\system32\\config\\)", "Credential dumping / AD recon",
+    CmdRaw matches regex @"(?i)(vssadmin(\.exe)?\s+delete\s+shadows|wmic\s+shadowcopy\s+delete|bcdedit.*(recoveryenabled\s+no|ignoreallfailures)|wevtutil(\.exe)?\s+cl\b|cipher(\.exe)?\s+/w)", "Wiper precursor / anti-recovery",
+    "")
+| where isnotempty(Technique)
+| summarize Events=count(), FirstSeen=min(Timestamp), LastSeen=max(Timestamp),
+            SampleParent=take_any(InitiatingProcessFileName), SampleCmd=take_any(CmdRaw) by Technique, DeviceName, AccountName
+| order by Technique asc, LastSeen desc

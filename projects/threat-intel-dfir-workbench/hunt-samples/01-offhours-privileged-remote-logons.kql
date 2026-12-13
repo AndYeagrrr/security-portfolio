@@ -1,0 +1,22 @@
+// Platform: Microsoft Defender for Endpoint (Advanced Hunting)
+// Looks for: Successful network or RDP logons by local admins or admin/service/vendor-looking accounts outside business hours (before 06:00, after 21:00, or weekends).
+// Usual false positives: Patch windows, scheduled maintenance by IT, service accounts with legitimate overnight jobs, vendors in other time zones.
+// MITRE ATT&CK: T1078 Valid Accounts · T1021 Remote Services
+// Note: Set the UTC offset to the client's time zone (fixed offset; adjust for daylight saving).
+// Status: statically linted (brackets, arrays, hash lengths, schema for Defender); not run against production telemetry. Run on a short window first.
+
+let Lookback = 30d;
+let TzOffset = 0h;
+let PrivRegex = @"(?i)(admin|adm[-_.]|[-_.]adm|svc|service|vendor|contractor|ext[-_.]|[-_.]ext|support|helpdesk|msp)";
+DeviceLogonEvents
+| where Timestamp > ago(Lookback)
+| where ActionType == "LogonSuccess"
+| where LogonType in ("Network", "RemoteInteractive")
+| where AccountName !endswith "$"
+| where tostring(IsLocalAdmin) =~ "true" or AccountName matches regex PrivRegex
+| extend LocalTime = Timestamp + TzOffset
+| extend Hour = hourofday(LocalTime), Dow = toint(dayofweek(LocalTime) / 1d)   // 0 = Sunday, 6 = Saturday
+| where Hour < 6 or Hour >= 21 or Dow in (0, 6)
+| summarize Logons=count(), FirstSeen=min(Timestamp), LastSeen=max(Timestamp),
+            SourceIps=make_set(RemoteIP, 10), HostSample=make_set(DeviceName, 5) by AccountName, LogonType
+| order by Logons desc

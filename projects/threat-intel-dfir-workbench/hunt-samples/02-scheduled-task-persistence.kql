@@ -1,0 +1,22 @@
+// Platform: Azure Data Explorer or Sentinel over CrowdStrike Falcon Data Replicator (FDR) events
+// Looks for: Scheduled tasks registered to run script interpreters, LOLBins, binaries from user-writable paths, or common remote-access tools.
+// Usual false positives: Software deployment and RMM agents the client actually uses, IT scripts in ProgramData.
+// MITRE ATT&CK: T1053.005 Scheduled Task
+// Note: Replace the table name if your FDR data lands somewhere other than CrowdStrikeFDR.
+// Status: statically linted (brackets, arrays, hash lengths, schema for Defender); not run against production telemetry. Run on a short window first.
+
+let Lookback = 180d;
+let SuspiciousTask = @"(?i)(powershell|pwsh|cmd\.exe|wscript|cscript|mshta|rundll32|regsvr32|\\users\\|\\programdata\\|\\appdata\\|\\temp\\|netbird|anydesk|screenconnect|atera|simplehelp|pdq)";
+CrowdStrikeFDR
+| where TimeGenerated > ago(Lookback)
+| where event_simpleName == "ScheduledTaskRegistered"
+| extend Blob = tostring(pack_all())
+| where Blob matches regex SuspiciousTask
+| extend Host = tostring(column_ifexists("ComputerName","")),
+         User = tostring(column_ifexists("UserName","")),
+         TaskName = tostring(column_ifexists("TaskName","")),
+         TaskExec = tostring(column_ifexists("TaskExecCommand","")),
+         TaskArgs = tostring(column_ifexists("TaskExecArguments",""))
+| project TimeGenerated, aid, Host, User, TaskName, TaskExec, TaskArgs
+| order by TimeGenerated desc
+| take 1000
